@@ -230,6 +230,13 @@ func (a *App) canonicalWebhookMessage(ctx context.Context, pm wa.ParsedMessage) 
 	pm.Chat = a.canonicalWebhookJID(ctx, pm.Chat)
 	pm.SenderJID = a.canonicalWebhookJIDString(ctx, pm.SenderJID)
 	pm.ReplyToSenderJID = a.canonicalWebhookJIDString(ctx, pm.ReplyToSenderJID)
+	if len(pm.MentionedJIDs) > 0 {
+		mentioned := make([]string, 0, len(pm.MentionedJIDs))
+		for _, j := range pm.MentionedJIDs {
+			mentioned = append(mentioned, a.canonicalWebhookJIDString(ctx, j))
+		}
+		pm.MentionedJIDs = mentioned
+	}
 
 	if pm.PollVote != nil {
 		pollVote := *pm.PollVote

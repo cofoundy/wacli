@@ -88,15 +88,18 @@ type ParsedMessage struct {
 	ReplyToID        string
 	ReplyToSenderJID string
 	ReplyToDisplay   string
-	ReactionToID     string
-	ReactionEmoji    string
-	IsForwarded      bool
-	ForwardingScore  uint32
-	StarredKnown     bool
-	Starred          bool
-	Edited           bool
-	Revoked          bool
-	Call             *ParsedCallEvent
+	// MentionedJIDs lists who the message @-mentions (ContextInfo.MentionedJID), so a
+	// consumer can tell a message that tags this account from one that only names it.
+	MentionedJIDs   []string `json:",omitempty"`
+	ReactionToID    string
+	ReactionEmoji   string
+	IsForwarded     bool
+	ForwardingScore uint32
+	StarredKnown    bool
+	Starred         bool
+	Edited          bool
+	Revoked         bool
+	Call            *ParsedCallEvent
 	// UnhandledPayload names the populated waE2E.Message field when parsing
 	// extracted no content at all. Empty when the message was understood.
 	UnhandledPayload string
@@ -280,6 +283,9 @@ func extractWAProto(m *waProto.Message, pm *ParsedMessage) *waProto.Message {
 		}
 		if quoted := ctx.GetQuotedMessage(); quoted != nil {
 			pm.ReplyToDisplay = strings.TrimSpace(displayTextForProto(quoted))
+		}
+		if mentioned := ctx.GetMentionedJID(); len(mentioned) > 0 {
+			pm.MentionedJIDs = append([]string(nil), mentioned...)
 		}
 		pm.ForwardingScore = ctx.GetForwardingScore()
 		pm.IsForwarded = ctx.GetIsForwarded() || pm.ForwardingScore > 0
